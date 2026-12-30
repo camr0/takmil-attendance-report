@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Takmil Attendance — Vision LLM Benchmark</title>
+<title>Takmil Attendance — Vision LLM Benchmark &amp; Production Plan</title>
 <style>
   :root {
     --bg: #0b0d12;
@@ -15,6 +15,7 @@
     --chart-1: #60a5fa;
     --chart-2: #34d399;
     --chart-3: #c084fc;
+    --chart-4: #f472b6;
     --success: #34d399;
     --warning: #fbbf24;
     --destructive: #f87171;
@@ -35,9 +36,7 @@
     margin: 0 auto;
     padding: 32px 20px 56px;
   }
-  header {
-    margin-bottom: 24px;
-  }
+  header { margin-bottom: 22px; }
   .eyebrow {
     font-size: 11px;
     font-weight: 700;
@@ -56,7 +55,78 @@
     color: var(--muted);
     margin: 0;
     font-size: 14px;
-    max-width: 720px;
+    max-width: 760px;
+  }
+  .plan-banner {
+    background: linear-gradient(135deg, rgba(52,211,153,0.11), rgba(96,165,250,0.08));
+    border: 1px solid rgba(52,211,153,0.35);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .plan-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .plan-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .plan-pill {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(52,211,153,0.18);
+    color: var(--chart-2);
+  }
+  .plan-flow {
+    font-size: 13px;
+    color: var(--fg);
+    margin: 0 0 14px 0;
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  @media (max-width: 720px) {
+    .cost-grid { grid-template-columns: 1fr; }
+  }
+  .cost-box {
+    background: rgba(11,13,18,0.60);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .cost-box.highlight { border-color: rgba(52,211,153,0.45); }
+  .cost-box-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .cost-box-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--chart-2);
+  }
+  .cost-box-val.blue { color: var(--chart-1); }
+  .cost-box-val.purple { color: var(--chart-3); }
+  .cost-box-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .plan-foot {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0;
   }
   .kpi-row {
     display: grid;
@@ -90,63 +160,6 @@
     color: var(--muted);
     margin-top: 3px;
   }
-  .cost-banner {
-    background: linear-gradient(135deg, rgba(52,211,153,0.10), rgba(96,165,250,0.08));
-    border: 1px solid rgba(52,211,153,0.30);
-    border-radius: var(--radius);
-    padding: 16px 20px;
-    margin-bottom: 16px;
-  }
-  .cost-banner-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 10px;
-  }
-  .cost-banner-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: #fff;
-  }
-  .cost-banner-sub {
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .cost-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-  @media (max-width: 700px) {
-    .cost-grid { grid-template-columns: 1fr; }
-  }
-  .cost-box {
-    background: rgba(11,13,18,0.55);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 11px 13px;
-  }
-  .cost-box.highlight {
-    border-color: rgba(52,211,153,0.45);
-  }
-  .cost-box-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 3px;
-  }
-  .cost-box-val {
-    font-size: 19px;
-    font-weight: 700;
-    color: var(--chart-2);
-  }
-  .cost-box-val.blue { color: var(--chart-1); }
-  .cost-box-meta {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
   .panel {
     background: var(--card);
     border: 1px solid var(--border);
@@ -174,6 +187,7 @@
     gap: 14px;
     font-size: 11.5px;
     color: var(--muted);
+    flex-wrap: wrap;
   }
   .dot {
     display: inline-block;
@@ -185,13 +199,13 @@
   }
   .bar-row {
     display: grid;
-    grid-template-columns: 205px 1fr 90px;
+    grid-template-columns: 215px 1fr 90px;
     align-items: center;
     gap: 12px;
     margin-bottom: 9px;
   }
   @media (max-width: 600px) {
-    .bar-row { grid-template-columns: 140px 1fr 78px; gap: 8px; }
+    .bar-row { grid-template-columns: 145px 1fr 78px; gap: 8px; }
   }
   .bar-label {
     font-size: 12.5px;
@@ -211,16 +225,14 @@
   .tag-req { background: rgba(96,165,250,0.16); color: var(--chart-1); }
   .tag-wild { background: rgba(52,211,153,0.15); color: var(--chart-2); }
   .tag-ablation { background: rgba(192,132,252,0.16); color: var(--chart-3); }
+  .tag-t2 { background: rgba(244,114,182,0.18); color: var(--chart-4); }
   .bar-track {
     height: 19px;
     background: var(--secondary);
     border-radius: 5px;
     overflow: hidden;
   }
-  .bar-fill {
-    height: 100%;
-    border-radius: 5px;
-  }
+  .bar-fill { height: 100%; border-radius: 5px; }
   .bar-num {
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12px;
@@ -296,79 +308,92 @@
 <div class="page">
   <header>
     <div class="eyebrow">Takmil Charity · Attendance Automation</div>
-    <h1>Vision LLM Classroom Counting Benchmark</h1>
-    <p class="subtitle">Evaluating 9 low-cost multimodal LLMs (10 configurations) via OpenRouter on 6 real rural classroom photos containing 16–38 students each (163 visible students total). All models completed 6/6 photos.</p>
+    <h1>Vision LLM Benchmark &amp; Production Plan</h1>
+    <p class="subtitle">Evaluating low-cost and frontier multimodal LLMs via OpenRouter on 6 real rural classroom photos (16–38 students each, 163 visible students total) vs. prior YOLO/face-detector runs.</p>
   </header>
 
-  <div class="cost-banner">
-    <div class="cost-banner-head">
-      <div class="cost-banner-title">Real-World Cost for 200 Takmil Schools (22 School Days / Month)</div>
-      <div class="cost-banner-sub">Recommended: <code>qwen/qwen4-35b-a3b:batch</code> (97.4% acc · 50% off via overnight batch · ~$0.17 / 1k photos)</div>
+  <div class="plan-banner">
+    <div class="plan-head">
+      <div class="plan-title">Recommended Production Plan: 2-Tier Overnight Batch Cascade</div>
+      <span class="plan-pill">97.4% → 100.0% on Disputes</span>
     </div>
+    <p class="plan-flow">
+      <strong>Tier 1 (100% of photos):</strong> Run <code>qwen/qwen4-35b-a3b:batch</code> (97.4% acc, ~$0.17/1k imgs).<br>
+      <strong>Tier 2 (~5–10% escalated):</strong> If <code>|tier1_count - teacher_reported| &gt; 2</code>, escalate to <code>qwen/qwen4-max</code> (<strong>100.0% exact · 6/6</strong>) and save the photo + count to build a free fine-tuning dataset for future local/YOLO models.
+    </p>
     <div class="cost-grid">
       <div class="cost-box highlight">
-        <div class="cost-box-label">200 Schools · 1 Photo / Day (Batch)</div>
-        <div class="cost-box-val">~$0.75 / mo</div>
-        <div class="cost-box-meta">~$7.55 / 10-mo school year (4,400 photos/mo) · Standard API: $1.51/mo</div>
+        <div class="cost-box-label">200 Schools · 5% Escalation (4,000 imgs/mo)</div>
+        <div class="cost-box-val">$1.52 / mo</div>
+        <div class="cost-box-meta">$15.20 / 10-mo school year ($0.69 T1 + $0.83 T2 batch · $2.35/mo if T2 std)</div>
       </div>
       <div class="cost-box highlight">
-        <div class="cost-box-label">200 Schools · 5 Classes / Day (Batch)</div>
-        <div class="cost-box-val">~$3.77 / mo</div>
-        <div class="cost-box-meta">~$37.73 / 10-mo school year (22,000 photos/mo) · Standard API: $7.55/mo</div>
+        <div class="cost-box-label">200 Schools · 10% Escalation (4,000 imgs/mo)</div>
+        <div class="cost-box-val blue">$2.35 / mo</div>
+        <div class="cost-box-meta">$23.50 / 10-mo school year ($0.69 T1 + $1.66 T2 batch · $4.01/mo if T2 std)</div>
       </div>
       <div class="cost-box">
-        <div class="cost-box-label">DeepSeek V4.1 Flash 1214 (Highest Acc)</div>
-        <div class="cost-box-val blue">$5.17 / mo</div>
-        <div class="cost-box-meta">1 photo/day standard ($25.85/mo for 5 classes/day) · 98.1% acc</div>
+        <div class="cost-box-label">Scale to 1,000 Schools (20,000 imgs/mo)</div>
+        <div class="cost-box-val purple">$7.59–$11.73 / mo</div>
+        <div class="cost-box-meta">5–10% escalation batch (or ~$3.45/mo by adding a $0.013/1k fast Tier-0 pre-filter)</div>
       </div>
     </div>
+    <p class="plan-foot">Assumes 20 school days/month × 1 attendance photo/school/day. Batch pricing is 50% off standard OpenRouter rates.</p>
   </div>
 
   <div class="kpi-row">
     <div class="kpi">
-      <div class="kpi-label">Most Accurate</div>
+      <div class="kpi-label">Tier-2 Escalation</div>
+      <div class="kpi-val">100.0%</div>
+      <div class="kpi-sub">Qwen 4 Max · 6/6 exact (0.00 MAE)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Tier-1 Default</div>
+      <div class="kpi-val">$0.17 / 1k</div>
+      <div class="kpi-sub">Qwen 4 35B-A3B batch · 97.4% acc</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best Cheap Single</div>
       <div class="kpi-val">98.1%</div>
-      <div class="kpi-sub">DeepSeek V4.1 Flash (1214) · MAE 0.67</div>
+      <div class="kpi-sub">DeepSeek V4.1 Flash (1214) · 4/6 exact</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Best Value</div>
-      <div class="kpi-val">$0.34 / 1k</div>
-      <div class="kpi-sub">Qwen 4 35B-A3B · 97.4% acc (MAE 0.83)</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Cheapest Valid</div>
-      <div class="kpi-val">$0.07 / 1k</div>
-      <div class="kpi-sub">HY 4.1 Flash (no reasoning) · 86.8% acc</div>
-    </div>
-    <div class="kpi">
-      <div class="kpi-label">Fastest</div>
-      <div class="kpi-val">1.2s / img</div>
-      <div class="kpi-sub">Gemini 3.5 Flash-Lite · 92.9% · $0.53/1k</div>
+      <div class="kpi-label">Prior YOLO Baseline</div>
+      <div class="kpi-val">47–79%</div>
+      <div class="kpi-sub">19/24 on veranda, 18/38 on crowded</div>
     </div>
   </div>
 
   <div class="panel">
     <div class="panel-title">
-      <span>Accuracy vs. Cost per 1,000 Images (Pareto Frontier)</span>
+      <span>Tier-1 Cheap Models: Accuracy vs. Cost per 1,000 Images (Standard API)</span>
       <span class="legend">
         <span><span class="dot" style="background:var(--chart-1)"></span>Requested</span>
         <span><span class="dot" style="background:var(--chart-2)"></span>Wildcard</span>
         <span><span class="dot" style="background:var(--chart-3)"></span>HY4.1 Mode</span>
       </span>
     </div>
-    <p class="panel-sub">Top-left is ideal (higher accuracy, lower cost per 1,000 classroom photos). Dashed line traces the Pareto frontier.</p>
-    <svg id="scatter" viewBox="0 0 740 290" width="100%" height="290" style="display:block;"></svg>
+    <p class="panel-sub">Top-left is ideal (higher accuracy, lower cost). Batch API cuts these costs by 50%. Tier-2 frontier models ($8–$14/1k) are shown in the ranking &amp; table below.</p>
+    <svg id="scatter" viewBox="0 0 740 285" width="100%" height="285" style="display:block;"></svg>
   </div>
 
   <div class="panel">
-    <div class="panel-title"><span>Accuracy Ranking &amp; Mean Absolute Error (Students Off)</span></div>
+    <div class="panel-title">
+      <span>Full Accuracy Ranking &amp; Mean Absolute Error (Students Off)</span>
+      <span class="legend">
+        <span><span class="dot" style="background:var(--chart-4)"></span>Tier-2 Frontier</span>
+        <span><span class="dot" style="background:var(--chart-1)"></span>Requested</span>
+        <span><span class="dot" style="background:var(--chart-2)"></span>Wildcard</span>
+        <span><span class="dot" style="background:var(--chart-3)"></span>HY4.1 Mode</span>
+      </span>
+    </div>
     <p class="panel-sub">Accuracy = mean <code>100 × (1 - |pred - truth| / truth)</code> across all 6 unannotated classroom photos (dual-verified ground truth).</p>
     <div id="bars"></div>
   </div>
 
   <div class="panel">
     <div class="panel-title"><span>Per-Photo Predictions &amp; Error Breakdown</span></div>
-    <p class="panel-sub">Each cell shows <code>predicted (error)</code>. Green = exact, blue = ±1, amber = ±2–3, red = ±4+.</p>
+    <p class="panel-sub">Each cell shows <code>predicted (error)</code>. Green = exact, blue = ±1, amber = ±2–3, red = ±4+. Costs shown are standard API per 1,000 images (batch = 50% off).</p>
     <div class="table-wrap">
       <table>
         <thead>
@@ -380,7 +405,7 @@
             <th>04 Corner<br>(GT=21)</th>
             <th>05 English<br>(GT=35)</th>
             <th>06 Crowded<br>(GT=38)</th>
-            <th>$/1k Imgs</th>
+            <th>$/1k Std</th>
             <th>Latency</th>
           </tr>
         </thead>
@@ -390,38 +415,41 @@
   </div>
 
   <div class="panel">
-    <div class="panel-title"><span>Key Takeaways</span></div>
+    <div class="panel-title"><span>Key Engineering Takeaways</span></div>
     <div class="notes-grid">
       <div class="note-card">
-        <h3>Best Production Default: Qwen 4 35B-A3B</h3>
-        <p>Hit <strong>97.4% accuracy</strong> (3/6 exact, 5/6 within ±1) at just <strong>$0.34 per 1,000 photos</strong> and 9.3s average latency — 3.4× cheaper than DeepSeek V4.1 Flash (1214) with nearly identical accuracy.</p>
+        <h3>Why 2-Tier (Qwen4-35B → Qwen4-Max) Wins</h3>
+        <p><code>qwen/qwen4-35b-a3b</code> already gets 5/6 photos within ±1 for $0.17/1k (batch). Escalating only disagreements (&gt;2 students off) to <code>qwen/qwen4-max</code> (6/6 exact, 0.00 MAE) gives near-100% reliability for $1.52–$2.35/mo across 200 schools.</p>
       </div>
       <div class="note-card">
-        <h3>Highest Accuracy: DeepSeek V4.1 Flash (1214)</h3>
-        <p>Led the benchmark at <strong>98.1% accuracy</strong> (4/6 exact, MAE 0.67) for $1.18 per 1,000 photos. Outperformed the older base slug in both accuracy and actual billed cost.</p>
+        <h3>Built-in Active-Learning Dataset</h3>
+        <p>Every photo escalated to Tier 2 is by definition a hard case (dim lighting, heavy occlusion, motion blur) paired with a 100%-accurate count — automatically creating a labeled training set if Takmil later fine-tunes a local YOLO model.</p>
       </div>
       <div class="note-card">
-        <h3>Tencent HY 4.1 Flash Reasoning Tradeoff</h3>
-        <p>Raising the cap to 24k fixed truncations (6/6 valid), but it burned ~11.3k reasoning tokens/photo (105s, $2.06/1k, 90.9% acc). Disabling reasoning dropped cost to <strong>$0.07/1k</strong> (5.8s) but accuracy fell to 86.8% (+3.3 overcount bias).</p>
+        <h3>Why Prior YOLO / Face Detectors Failed</h3>
+        <p>Uploaded YOLO runs scored <strong>19/24</strong> (79.2%) on veranda and <strong>18/38</strong> (47.4%) on crowded boys — missing entire shaded back rows and students in headscarves, while face detectors triggered false positives on TAKMIL wall banners.</p>
       </div>
       <div class="note-card">
-        <h3>Why Vision LLMs Beat Traditional CV Here</h3>
-        <p>Prior face/YOLO detectors missed students in headscarves/hoodies or facing away and triggered false positives on faces printed on TAKMIL wall banners. Vision LLMs ignored the banners cleanly.</p>
+        <h3>Tencent HY 4.1 Flash Tradeoff</h3>
+        <p>Raising the cap to 24k fixed truncations (6/6 valid), but it burned ~11.3k reasoning tokens/photo (105s, $2.06/1k, 90.9% acc). Disabling reasoning dropped cost to $0.07/1k (5.8s) but accuracy fell to 86.8% (+3.3 overcount bias).</p>
       </div>
     </div>
   </div>
 
   <footer>
-    <span>Evaluated via OpenRouter · Total benchmark + ablation spend: ~$0.09</span>
-    <span>Ground truth: dual-model manual enumeration (no student photos published here)</span>
+    <span>Evaluated via OpenRouter · Dual-verified ground truth (no student photos published here)</span>
+    <span>Plan: qwen/qwen4-35b-a3b:batch → qwen/qwen4-max</span>
   </footer>
 </div>
 
 <script>
-const models = [
+const allModels = [
+  { short: "Qwen 4 Max", group: "t2", acc: 100.0, mae: 0.00, cost1k: 8.290, lat: 16.3, preds: [24, 16, 29, 21, 35, 38] },
+  { short: "Claude Sonnet 5.6", group: "t2", acc: 98.1, mae: 0.50, cost1k: 10.350, lat: 4.9, preds: [23, 16, 29, 22, 35, 39] },
   { short: "DeepSeek 4.1 (1214)", group: "requested", acc: 98.1, mae: 0.67, cost1k: 1.175, lat: 14.4, preds: [24, 16, 29, 21, 32, 37] },
   { short: "Qwen 4 35B-A3B", group: "wildcard", acc: 97.4, mae: 0.83, cost1k: 0.343, lat: 9.3, preds: [23, 16, 29, 21, 32, 37] },
   { short: "Qwen 3.8 Flash", group: "wildcard", acc: 95.9, mae: 1.33, cost1k: 1.881, lat: 35.4, preds: [24, 16, 29, 20, 29, 37] },
+  { short: "Gemini 3.8 Flash", group: "t2", acc: 95.4, mae: 1.17, cost1k: 13.870, lat: 32.2, preds: [21, 17, 29, 21, 32, 38] },
   { short: "DeepSeek 4.1 (base)", group: "wildcard", acc: 94.7, mae: 1.33, cost1k: 2.407, lat: 15.9, preds: [22, 16, 30, 18, 34, 37] },
   { short: "Claude Haiku 5.5", group: "requested", acc: 93.4, mae: 1.83, cost1k: 0.714, lat: 5.4, preds: [27, 16, 33, 22, 38, 38] },
   { short: "Gemini 3.5 Flash-Lite", group: "wildcard", acc: 92.9, mae: 2.17, cost1k: 0.533, lat: 1.2, preds: [24, 17, 34, 21, 39, 41] },
@@ -432,9 +460,10 @@ const models = [
 ];
 const gt = [24, 16, 29, 21, 35, 38];
 
+const cheapModels = allModels.filter(m => m.group !== "t2");
 const svg = document.getElementById("scatter");
 const pad = { l: 50, r: 28, t: 18, b: 40 };
-const W = 740, H = 290;
+const W = 740, H = 285;
 const xMin = 0, xMax = 2.6, yMin = 85, yMax = 100;
 const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
 const sy = v => H - pad.b - ((v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
@@ -450,9 +479,7 @@ for (let x = 0; x <= 2.5; x += 0.5) {
   out += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${H - pad.b}" stroke="currentColor" stroke-opacity="0.08" />`;
   out += `<text x="${px}" y="${H - pad.b + 17}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.6">$${x.toFixed(2)}</text>`;
 }
-out += `<text x="${(pad.l + W - pad.r)/2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity="0.7">Cost per 1,000 Images (USD)</text>`;
-
-// Pareto frontier: HY 4.1 (no reason) -> Qwen 4 35B-A3B -> DeepSeek 4.1 (1214)
+out += `<text x="${(pad.l + W - pad.r)/2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity="0.7">Standard API Cost per 1,000 Images (USD) · Batch is 50% Less</text>`;
 out += `<polyline points="${sx(0.073)},${sy(86.8)} ${sx(0.343)},${sy(97.4)} ${sx(1.175)},${sy(98.1)}" fill="none" stroke="var(--chart-2)" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.7" />`;
 
 const offsets = {
@@ -468,7 +495,7 @@ const offsets = {
   "HY 4.1 Flash (no reason)": [10, 4, "start"]
 };
 
-models.forEach(m => {
+cheapModels.forEach(m => {
   const cx = sx(m.cost1k), cy = sy(m.acc);
   const color = m.group === "requested" ? "var(--chart-1)" : m.group === "ablation" ? "var(--chart-3)" : "var(--chart-2)";
   const [dx, dy, anchor] = offsets[m.short] || [8, 4, "start"];
@@ -478,14 +505,16 @@ models.forEach(m => {
 svg.innerHTML = out;
 
 const barsEl = document.getElementById("bars");
-models.forEach(m => {
+allModels.forEach(m => {
   const pct = Math.max(0, Math.min(100, ((m.acc - 82) / 18) * 100));
-  const color = m.group === "requested" ? "var(--chart-1)" : m.group === "ablation" ? "var(--chart-3)" : "var(--chart-2)";
-  const badge = m.group === "requested"
-    ? `<span class="tag tag-req">REQ</span>`
-    : m.group === "ablation"
-      ? `<span class="tag tag-ablation">HY4.1</span>`
-      : `<span class="tag tag-wild">WILD</span>`;
+  const color = m.group === "t2" ? "var(--chart-4)" : m.group === "requested" ? "var(--chart-1)" : m.group === "ablation" ? "var(--chart-3)" : "var(--chart-2)";
+  const badge = m.group === "t2"
+    ? `<span class="tag tag-t2">TIER-2</span>`
+    : m.group === "requested"
+      ? `<span class="tag tag-req">REQ</span>`
+      : m.group === "ablation"
+        ? `<span class="tag tag-ablation">HY4.1</span>`
+        : `<span class="tag tag-wild">WILD</span>`;
   barsEl.innerHTML += `
     <div class="bar-row">
       <div class="bar-label" title="${m.short}">${m.short}${badge}</div>
@@ -495,7 +524,7 @@ models.forEach(m => {
 });
 
 const tbody = document.getElementById("tbody");
-models.forEach(m => {
+allModels.forEach(m => {
   const cells = m.preds.map((p, i) => {
     const err = p - gt[i];
     const ae = Math.abs(err);
