@@ -90,6 +90,63 @@
     color: var(--muted);
     margin-top: 3px;
   }
+  .cost-banner {
+    background: linear-gradient(135deg, rgba(52,211,153,0.10), rgba(96,165,250,0.08));
+    border: 1px solid rgba(52,211,153,0.30);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 16px;
+  }
+  .cost-banner-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .cost-banner-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .cost-banner-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .cost-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 700px) {
+    .cost-grid { grid-template-columns: 1fr; }
+  }
+  .cost-box {
+    background: rgba(11,13,18,0.55);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 13px;
+  }
+  .cost-box.highlight {
+    border-color: rgba(52,211,153,0.45);
+  }
+  .cost-box-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .cost-box-val {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--chart-2);
+  }
+  .cost-box-val.blue { color: var(--chart-1); }
+  .cost-box-meta {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
   .panel {
     background: var(--card);
     border: 1px solid var(--border);
@@ -242,6 +299,30 @@
     <h1>Vision LLM Classroom Counting Benchmark</h1>
     <p class="subtitle">Evaluating 9 low-cost multimodal LLMs (10 configurations) via OpenRouter on 6 real rural classroom photos containing 16–38 students each (163 visible students total). All models completed 6/6 photos.</p>
   </header>
+
+  <div class="cost-banner">
+    <div class="cost-banner-head">
+      <div class="cost-banner-title">Real-World Cost for 200 Takmil Schools (22 School Days / Month)</div>
+      <div class="cost-banner-sub">Recommended: <code>qwen/qwen4-35b-a3b:batch</code> (97.4% acc · 50% off via overnight batch · ~$0.17 / 1k photos)</div>
+    </div>
+    <div class="cost-grid">
+      <div class="cost-box highlight">
+        <div class="cost-box-label">200 Schools · 1 Photo / Day (Batch)</div>
+        <div class="cost-box-val">~$0.75 / mo</div>
+        <div class="cost-box-meta">~$7.55 / 10-mo school year (4,400 photos/mo) · Standard API: $1.51/mo</div>
+      </div>
+      <div class="cost-box highlight">
+        <div class="cost-box-label">200 Schools · 5 Classes / Day (Batch)</div>
+        <div class="cost-box-val">~$3.77 / mo</div>
+        <div class="cost-box-meta">~$37.73 / 10-mo school year (22,000 photos/mo) · Standard API: $7.55/mo</div>
+      </div>
+      <div class="cost-box">
+        <div class="cost-box-label">DeepSeek V4.1 Flash 1214 (Highest Acc)</div>
+        <div class="cost-box-val blue">$5.17 / mo</div>
+        <div class="cost-box-meta">1 photo/day standard ($25.85/mo for 5 classes/day) · 98.1% acc</div>
+      </div>
+    </div>
+  </div>
 
   <div class="kpi-row">
     <div class="kpi">
