@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Takmil Attendance — Vision LLM Benchmark</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --card: #131722;
+    --border: rgba(255,255,255,0.10);
+    --fg: #edf2f7;
+    --muted: #94a3b8;
+    --secondary: rgba(255,255,255,0.06);
+    --chart-1: #60a5fa;
+    --chart-2: #34d399;
+    --chart-3: #c084fc;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --destructive: #f87171;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .page {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 56px;
+  }
+  header {
+    margin-bottom: 24px;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--chart-2);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-size: 26px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    color: var(--muted);
+    margin: 0;
+    font-size: 14px;
+    max-width: 720px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  @media (max-width: 700px) {
+    .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  }
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+  .kpi-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+  .panel-title {
+    font-size: 14.5px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 14px 0;
+  }
+  .legend {
+    display: flex;
+    gap: 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: 205px 1fr 90px;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 9px;
+  }
+  @media (max-width: 600px) {
+    .bar-row { grid-template-columns: 140px 1fr 78px; gap: 8px; }
+  }
+  .bar-label {
+    font-size: 12.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 9.5px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    margin-left: 5px;
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  .tag-req { background: rgba(96,165,250,0.16); color: var(--chart-1); }
+  .tag-wild { background: rgba(52,211,153,0.15); color: var(--chart-2); }
+  .tag-ablation { background: rgba(192,132,252,0.16); color: var(--chart-3); }
+  .bar-track {
+    height: 19px;
+    background: var(--secondary);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+  }
+  .bar-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 8px 9px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .cell-exact { color: var(--success); font-weight: 600; }
+  .cell-close { color: var(--chart-1); }
+  .cell-mid { color: var(--warning); }
+  .cell-bad { color: var(--destructive); font-weight: 600; }
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 700px) {
+    .notes-grid { grid-template-columns: 1fr; }
+  }
+  .note-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 13px 15px;
+  }
+  .note-card h3 {
+    font-size: 13px;
+    margin: 0 0 5px 0;
+    color: #fff;
+  }
+  .note-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  footer {
+    margin-top: 24px;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.92em;
+    background: rgba(255,255,255,0.07);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="eyebrow">Takmil Charity · Attendance Automation</div>
+    <h1>Vision LLM Classroom Counting Benchmark</h1>
+    <p class="subtitle">Evaluating 9 low-cost multimodal LLMs (10 configurations) via OpenRouter on 6 real rural classroom photos containing 16–38 students each (163 visible students total). All models completed 6/6 photos.</p>
+  </header>
+
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Most Accurate</div>
+      <div class="kpi-val">98.1%</div>
+      <div class="kpi-sub">DeepSeek V4.1 Flash (1214) · MAE 0.67</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Best Value</div>
+      <div class="kpi-val">$0.34 / 1k</div>
+      <div class="kpi-sub">Qwen 4 35B-A3B · 97.4% acc (MAE 0.83)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Cheapest Valid</div>
+      <div class="kpi-val">$0.07 / 1k</div>
+      <div class="kpi-sub">HY 4.1 Flash (no reasoning) · 86.8% acc</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Fastest</div>
+      <div class="kpi-val">1.2s / img</div>
+      <div class="kpi-sub">Gemini 3.5 Flash-Lite · 92.9% · $0.53/1k</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">
+      <span>Accuracy vs. Cost per 1,000 Images (Pareto Frontier)</span>
+      <span class="legend">
+        <span><span class="dot" style="background:var(--chart-1)"></span>Requested</span>
+        <span><span class="dot" style="background:var(--chart-2)"></span>Wildcard</span>
+        <span><span class="dot" style="background:var(--chart-3)"></span>HY4.1 Mode</span>
+      </span>
+    </div>
+    <p class="panel-sub">Top-left is ideal (higher accuracy, lower cost per 1,000 classroom photos). Dashed line traces the Pareto frontier.</p>
+    <svg id="scatter" viewBox="0 0 740 290" width="100%" height="290" style="display:block;"></svg>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span>Accuracy Ranking &amp; Mean Absolute Error (Students Off)</span></div>
+    <p class="panel-sub">Accuracy = mean <code>100 × (1 - |pred - truth| / truth)</code> across all 6 unannotated classroom photos (dual-verified ground truth).</p>
+    <div id="bars"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span>Per-Photo Predictions &amp; Error Breakdown</span></div>
+    <p class="panel-sub">Each cell shows <code>predicted (error)</code>. Green = exact, blue = ±1, amber = ±2–3, red = ±4+.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th>01 Veranda<br>(GT=24)</th>
+            <th>02 Marble<br>(GT=16)</th>
+            <th>03 Blue Mat<br>(GT=29)</th>
+            <th>04 Corner<br>(GT=21)</th>
+            <th>05 English<br>(GT=35)</th>
+            <th>06 Crowded<br>(GT=38)</th>
+            <th>$/1k Imgs</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title"><span>Key Takeaways</span></div>
+    <div class="notes-grid">
+      <div class="note-card">
+        <h3>Best Production Default: Qwen 4 35B-A3B</h3>
+        <p>Hit <strong>97.4% accuracy</strong> (3/6 exact, 5/6 within ±1) at just <strong>$0.34 per 1,000 photos</strong> and 9.3s average latency — 3.4× cheaper than DeepSeek V4.1 Flash (1214) with nearly identical accuracy.</p>
+      </div>
+      <div class="note-card">
+        <h3>Highest Accuracy: DeepSeek V4.1 Flash (1214)</h3>
+        <p>Led the benchmark at <strong>98.1% accuracy</strong> (4/6 exact, MAE 0.67) for $1.18 per 1,000 photos. Outperformed the older base slug in both accuracy and actual billed cost.</p>
+      </div>
+      <div class="note-card">
+        <h3>Tencent HY 4.1 Flash Reasoning Tradeoff</h3>
+        <p>Raising the cap to 24k fixed truncations (6/6 valid), but it burned ~11.3k reasoning tokens/photo (105s, $2.06/1k, 90.9% acc). Disabling reasoning dropped cost to <strong>$0.07/1k</strong> (5.8s) but accuracy fell to 86.8% (+3.3 overcount bias).</p>
+      </div>
+      <div class="note-card">
+        <h3>Why Vision LLMs Beat Traditional CV Here</h3>
+        <p>Prior face/YOLO detectors missed students in headscarves/hoodies or facing away and triggered false positives on faces printed on TAKMIL wall banners. Vision LLMs ignored the banners cleanly.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <span>Evaluated via OpenRouter · Total benchmark + ablation spend: ~$0.09</span>
+    <span>Ground truth: dual-model manual enumeration (no student photos published here)</span>
+  </footer>
+</div>
+
+<script>
+const models = [
+  { short: "DeepSeek 4.1 (1214)", group: "requested", acc: 98.1, mae: 0.67, cost1k: 1.175, lat: 14.4, preds: [24, 16, 29, 21, 32, 37] },
+  { short: "Qwen 4 35B-A3B", group: "wildcard", acc: 97.4, mae: 0.83, cost1k: 0.343, lat: 9.3, preds: [23, 16, 29, 21, 32, 37] },
+  { short: "Qwen 3.8 Flash", group: "wildcard", acc: 95.9, mae: 1.33, cost1k: 1.881, lat: 35.4, preds: [24, 16, 29, 20, 29, 37] },
+  { short: "DeepSeek 4.1 (base)", group: "wildcard", acc: 94.7, mae: 1.33, cost1k: 2.407, lat: 15.9, preds: [22, 16, 30, 18, 34, 37] },
+  { short: "Claude Haiku 5.5", group: "requested", acc: 93.4, mae: 1.83, cost1k: 0.714, lat: 5.4, preds: [27, 16, 33, 22, 38, 38] },
+  { short: "Gemini 3.5 Flash-Lite", group: "wildcard", acc: 92.9, mae: 2.17, cost1k: 0.533, lat: 1.2, preds: [24, 17, 34, 21, 39, 41] },
+  { short: "GLM 5.3 Flash", group: "wildcard", acc: 92.5, mae: 2.00, cost1k: 0.779, lat: 6.6, preds: [20, 15, 27, 20, 34, 35] },
+  { short: "GPT-6 Luna", group: "requested", acc: 91.3, mae: 2.50, cost1k: 1.054, lat: 13.8, preds: [20, 17, 26, 21, 33, 43] },
+  { short: "HY 4.1 Flash (24k cap)", group: "ablation", acc: 90.9, mae: 2.67, cost1k: 2.064, lat: 105.0, preds: [21, 17, 26, 21, 28, 36] },
+  { short: "HY 4.1 Flash (no reason)", group: "ablation", acc: 86.8, mae: 3.33, cost1k: 0.073, lat: 5.8, preds: [24, 20, 32, 25, 39, 43] }
+];
+const gt = [24, 16, 29, 21, 35, 38];
+
+const svg = document.getElementById("scatter");
+const pad = { l: 50, r: 28, t: 18, b: 40 };
+const W = 740, H = 290;
+const xMin = 0, xMax = 2.6, yMin = 85, yMax = 100;
+const sx = v => pad.l + ((v - xMin) / (xMax - xMin)) * (W - pad.l - pad.r);
+const sy = v => H - pad.b - ((v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+let out = "";
+for (let y = 85; y <= 100; y += 3) {
+  const py = sy(y);
+  out += `<line x1="${pad.l}" y1="${py}" x2="${W - pad.r}" y2="${py}" stroke="currentColor" stroke-opacity="0.1" />`;
+  out += `<text x="${pad.l - 8}" y="${py + 4}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity="0.6">${y}%</text>`;
+}
+for (let x = 0; x <= 2.5; x += 0.5) {
+  const px = sx(x);
+  out += `<line x1="${px}" y1="${pad.t}" x2="${px}" y2="${H - pad.b}" stroke="currentColor" stroke-opacity="0.08" />`;
+  out += `<text x="${px}" y="${H - pad.b + 17}" text-anchor="middle" font-size="11" fill="currentColor" fill-opacity="0.6">$${x.toFixed(2)}</text>`;
+}
+out += `<text x="${(pad.l + W - pad.r)/2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="currentColor" fill-opacity="0.7">Cost per 1,000 Images (USD)</text>`;
+
+// Pareto frontier: HY 4.1 (no reason) -> Qwen 4 35B-A3B -> DeepSeek 4.1 (1214)
+out += `<polyline points="${sx(0.073)},${sy(86.8)} ${sx(0.343)},${sy(97.4)} ${sx(1.175)},${sy(98.1)}" fill="none" stroke="var(--chart-2)" stroke-width="1.6" stroke-dasharray="4 3" stroke-opacity="0.7" />`;
+
+const offsets = {
+  "DeepSeek 4.1 (1214)": [10, -4, "start"],
+  "Qwen 4 35B-A3B": [10, 4, "start"],
+  "Qwen 3.8 Flash": [0, -10, "middle"],
+  "DeepSeek 4.1 (base)": [-10, 4, "end"],
+  "Claude Haiku 5.5": [10, -3, "start"],
+  "Gemini 3.5 Flash-Lite": [-10, 4, "end"],
+  "GLM 5.3 Flash": [10, 12, "start"],
+  "GPT-6 Luna": [10, 4, "start"],
+  "HY 4.1 Flash (24k cap)": [0, 16, "middle"],
+  "HY 4.1 Flash (no reason)": [10, 4, "start"]
+};
+
+models.forEach(m => {
+  const cx = sx(m.cost1k), cy = sy(m.acc);
+  const color = m.group === "requested" ? "var(--chart-1)" : m.group === "ablation" ? "var(--chart-3)" : "var(--chart-2)";
+  const [dx, dy, anchor] = offsets[m.short] || [8, 4, "start"];
+  out += `<circle cx="${cx}" cy="${cy}" r="6" fill="${color}" fill-opacity="0.92" stroke="var(--card)" stroke-width="1.6" />`;
+  out += `<text x="${cx + dx}" y="${cy + dy}" text-anchor="${anchor}" font-size="11" font-weight="600" fill="currentColor" fill-opacity="0.92">${m.short}</text>`;
+});
+svg.innerHTML = out;
+
+const barsEl = document.getElementById("bars");
+models.forEach(m => {
+  const pct = Math.max(0, Math.min(100, ((m.acc - 82) / 18) * 100));
+  const color = m.group === "requested" ? "var(--chart-1)" : m.group === "ablation" ? "var(--chart-3)" : "var(--chart-2)";
+  const badge = m.group === "requested"
+    ? `<span class="tag tag-req">REQ</span>`
+    : m.group === "ablation"
+      ? `<span class="tag tag-ablation">HY4.1</span>`
+      : `<span class="tag tag-wild">WILD</span>`;
+  barsEl.innerHTML += `
+    <div class="bar-row">
+      <div class="bar-label" title="${m.short}">${m.short}${badge}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+      <div class="bar-num">${m.acc.toFixed(1)}% · ${m.mae.toFixed(2)}</div>
+    </div>`;
+});
+
+const tbody = document.getElementById("tbody");
+models.forEach(m => {
+  const cells = m.preds.map((p, i) => {
+    const err = p - gt[i];
+    const ae = Math.abs(err);
+    const cls = ae === 0 ? "cell-exact" : ae === 1 ? "cell-close" : ae <= 3 ? "cell-mid" : "cell-bad";
+    const s = err === 0 ? "0" : (err > 0 ? `+${err}` : `${err}`);
+    return `<td class="mono ${cls}">${p} (${s})</td>`;
+  }).join("");
+  tbody.innerHTML += `
+    <tr>
+      <td><strong>${m.short}</strong></td>
+      ${cells}
+      <td class="mono">$${m.cost1k.toFixed(2)}</td>
+      <td class="mono">${m.lat.toFixed(1)}s</td>
+    </tr>`;
+});
+</script>
+</body>
+</html>
